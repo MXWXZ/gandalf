@@ -1,0 +1,13 @@
+response:
+  success: "Success"
+  recaptcha:
+    invalid: "Invalid recaptcha"
+  user:
+    invalid: "Invalid username or password"
+    not_exists: "User not exists"
+    name_exists: "Username already exists"
+  group:
+    not_exists: "Group not exists"
+    name_exists: "Group name already exists"
+  client:
+    name_exists: "Client name already exists"

@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": "object",
+  "required": ["database", "base_url"],
+  "properties": {
+    "database": {
+      "type": "object",
+      "properties": {
+        "dsn": { "type": "string", "minLength": 1 }
+      },
+      "required": ["dsn"]
+    },
+    "token": {
+      "type": "object",
+      "properties": {
+        "expire": { "type": "number", "minimum": 1 },
+        "remember": { "type": "number", "minimum": 1 }
+      }
+    },
+    "listen": {
+      "type": "object",
+      "properties": {
+        "address": { "type": "string", "minLength": 1 },
+        "worker": { "type": "number", "minimum": 0 },
+        "ssl": { "type": "boolean" },
+        "ssl_cert": { "type": "string", "minLength": 1 },
+        "ssl_key": { "type": "string", "minLength": 1 }
+      }
+    },
+    "header": {
+      "type": "object",
+      "properties": {
+        "csp": { "type": "string", "minLength": 1 }
+      }
+    },
+    "proxy": {
+      "type": "object",
+      "properties": {
+        "enable": { "type": "boolean" },
+        "header": { "type": "string", "minLength": 1 }
+      }
+    },
+    "recaptcha": {
+      "type": "object",
+      "properties": {
+        "enable": { "type": "boolean" },
+        "url": { "type": "string", "minLength": 1 },
+        "sitekey": { "type": "string", "minLength": 1 },
+        "secret": { "type": "string", "minLength": 1 }
+      }
+    },
+    "client": {
+      "type": "object",
+      "properties": {
+        "proxy": { "type": "string", "minLength": 1 },
+        "username": { "type": "string", "minLength": 1 },
+        "password": { "type": "string", "minLength": 1 },
+        "timeout": { "type": "number", "minimum": 0 }
+      }
+    },
+    "lang": { "type": "string", "minLength": 1 },
+    "base_url": { "type": "string", "minLength": 1 },
+    "cache_max": { "type": "number", "minimum": 100 }
+  }
+}

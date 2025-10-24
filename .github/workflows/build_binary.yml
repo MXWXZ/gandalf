@@ -1,0 +1,61 @@
+name: Build rust binary
+
+on:
+    workflow_call:
+        inputs:
+            prefix:
+                description: "Artifact prefix"
+                required: false
+                type: string
+            upload:
+                description: "Whether to upload artifact"
+                required: false
+                type: boolean
+            args:
+                description: "Additional args"
+                required: false
+                type: string
+
+jobs:
+    build:
+        name: Build ${{ matrix.platform.os_name }}
+        runs-on: ${{ matrix.platform.os }}
+        strategy:
+            matrix:
+                platform:
+                    - os_name: linux-x86_64
+                      os: ubuntu-24.04
+                      target: x86_64-unknown-linux-musl
+                    - os_name: linux-aarch64
+                      os: ubuntu-24.04-arm
+                      target: aarch64-unknown-linux-musl
+
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  submodules: true
+            - name: Update rust
+              shell: bash
+              run: |
+                  sudo apt-get update && sudo apt-get install -y musl-tools musl-dev
+                  rustup target add ${{ matrix.platform.target }}
+                  rustup update
+            - name: Cache cargo & target directories
+              uses: Swatinem/rust-cache@v2
+            - name: Build binary
+              shell: bash
+              run: |
+                  cargo build --release --target ${{ matrix.platform.target }} ${{ inputs.args }}
+            - name: Package as archive
+              if: ${{ inputs.upload }}
+              shell: bash
+              run: |
+                  make output BUILD_TYPE=release TARGET_DIR=$(pwd)/target/${{ matrix.platform.target }}/release
+                  mkdir release
+                  mv bin release/${{ inputs.prefix }}-${{ matrix.platform.os_name }}
+            - uses: actions/upload-artifact@v4
+              if: ${{ inputs.upload }}
+              with:
+                  name: ${{ inputs.prefix }}-${{ matrix.platform.os_name }}
+                  path: release
+                  retention-days: 1

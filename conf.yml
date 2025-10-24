@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=conf.schema.json
+database:
+  dsn: "sqlite://data.db?mode=rwc" # database dsn, only support sqlite
+
+token:
+  expire: 3600 # default expire time seconds
+  remember: 604800 # remember expire time seconds
+
+listen:
+  address: "0.0.0.0:8080" # listen address
+  worker: 0 # web workers, 0 for cores
+  ssl: false # enable ssl
+  # ssl_cert: "" # ssl certificate path(.crt)
+  # ssl_key: "" # ssl key path(.key)
+
+header:
+  csp: "default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'" # Content Security Policy, https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+
+proxy:
+  enable: false # if gandalf is behind proxy, enable to get correct ip
+  header: "X-Real-IP" # ip:port header set by proxy server
+
+recaptcha:
+  enable: false # if enable recaptcha
+  url: "https://www.recaptcha.net" # verify url
+  # sitekey: "" # recaptcha sitekey
+  # secret: "" # recaptcha secret
+
+client:
+  # proxy: "" # equal to all_proxy environment
+  # username: "" # proxy basic auth username
+  # password: "" # proxy basic auth password
+  timeout: 10 # connect timeout seconds
+
+lang: "en-US" # default language
+cache_max: 100000 # max cache entry size
+base_url: "http://localhost:8080" # user endpoint base url, used as issuer, must not end with /

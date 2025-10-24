@@ -1,0 +1,390 @@
+use sea_orm_migration::prelude::*;
+
+#[derive(Iden)]
+enum Settings {
+    Table,
+    ID,
+    Name,
+    Value,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(Iden)]
+enum Users {
+    Table,
+    ID,
+    Username,
+    Password,
+    Avatar,
+    Email,
+    Phone,
+    Address,
+    FullName,
+    Note,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(Iden)]
+enum Groups {
+    Table,
+    ID,
+    Name,
+    Note,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(Iden)]
+enum UserGroupLinks {
+    Table,
+    ID,
+    Uid,
+    Gid,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(Iden)]
+enum UserClientLinks {
+    Table,
+    ID,
+    Uid,
+    Gid,
+    Cid,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(Iden)]
+enum Clients {
+    Table,
+    ID,
+    Name,
+    Note,
+    ResponseType,
+    RedirectUri,
+    ClientAuthorization,
+    Secret,
+    IdTokenTtl,
+    AccessTokenTtl,
+    RefreshTokenTtl,
+    CodeTtl,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(Iden)]
+enum UserHistories {
+    Table,
+    ID,
+    Uid,
+    Cid,
+    IP,
+    UserAgent,
+    CreatedAt,
+    UpdatedAt,
+}
+
+#[derive(DeriveMigrationName)]
+pub struct Migration;
+
+#[async_trait::async_trait]
+impl MigrationTrait for Migration {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        manager
+            .create_table(
+                Table::create()
+                    .table(Settings::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(Settings::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(
+                        ColumnDef::new(Settings::Name)
+                            .string_len(256)
+                            .unique_key()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Settings::Value).string().not_null())
+                    .col(ColumnDef::new(Settings::CreatedAt).big_integer().not_null())
+                    .col(ColumnDef::new(Settings::UpdatedAt).big_integer().not_null())
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_table(
+                Table::create()
+                    .table(Users::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(Users::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(
+                        ColumnDef::new(Users::Username)
+                            .string_len(32)
+                            .unique_key()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Users::Password).string_len(128).not_null())
+                    .col(ColumnDef::new(Users::Avatar).binary())
+                    .col(ColumnDef::new(Users::Email).string_len(256))
+                    .col(ColumnDef::new(Users::Phone).string_len(32))
+                    .col(ColumnDef::new(Users::Address).string_len(256))
+                    .col(ColumnDef::new(Users::FullName).string_len(64))
+                    .col(ColumnDef::new(Users::Note).string_len(256))
+                    .col(ColumnDef::new(Users::CreatedAt).big_integer().not_null())
+                    .col(ColumnDef::new(Users::UpdatedAt).big_integer().not_null())
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_table(
+                Table::create()
+                    .table(Groups::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(Groups::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(
+                        ColumnDef::new(Groups::Name)
+                            .string_len(32)
+                            .unique_key()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Groups::Note).string_len(256))
+                    .col(ColumnDef::new(Groups::CreatedAt).big_integer().not_null())
+                    .col(ColumnDef::new(Groups::UpdatedAt).big_integer().not_null())
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_table(
+                Table::create()
+                    .table(UserGroupLinks::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(UserGroupLinks::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(ColumnDef::new(UserGroupLinks::Uid).char_len(36).not_null())
+                    .col(ColumnDef::new(UserGroupLinks::Gid).char_len(36).not_null())
+                    .col(
+                        ColumnDef::new(UserGroupLinks::CreatedAt)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(UserGroupLinks::UpdatedAt)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Users::Table, Users::ID)
+                            .from_col(UserGroupLinks::Uid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Groups::Table, Groups::ID)
+                            .from_col(UserGroupLinks::Gid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_index(
+                Index::create()
+                    .unique()
+                    .name("idx_usergrouplinks_1")
+                    .table(UserGroupLinks::Table)
+                    .col(UserGroupLinks::Uid)
+                    .col(UserGroupLinks::Gid)
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_table(
+                Table::create()
+                    .table(UserClientLinks::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(UserClientLinks::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(ColumnDef::new(UserClientLinks::Uid).char_len(36))
+                    .col(ColumnDef::new(UserClientLinks::Gid).char_len(36))
+                    .col(ColumnDef::new(UserClientLinks::Cid).char_len(36).not_null())
+                    .col(
+                        ColumnDef::new(UserClientLinks::CreatedAt)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(UserClientLinks::UpdatedAt)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Users::Table, Users::ID)
+                            .from_col(UserClientLinks::Uid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Groups::Table, Groups::ID)
+                            .from_col(UserClientLinks::Gid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Clients::Table, Clients::ID)
+                            .from_col(UserClientLinks::Cid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_index(
+                Index::create()
+                    .unique()
+                    .name("idx_userclientlinks_1")
+                    .table(UserClientLinks::Table)
+                    .col(UserClientLinks::Uid)
+                    .col(UserClientLinks::Gid)
+                    .col(UserClientLinks::Cid)
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_table(
+                Table::create()
+                    .table(Clients::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(Clients::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(
+                        ColumnDef::new(Clients::Name)
+                            .string_len(32)
+                            .unique_key()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Clients::Note).string_len(256))
+                    .col(ColumnDef::new(Clients::RedirectUri).string().not_null())
+                    .col(ColumnDef::new(Clients::ResponseType).integer().not_null())
+                    .col(
+                        ColumnDef::new(Clients::ClientAuthorization)
+                            .integer()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Clients::Secret).string_len(32).not_null())
+                    .col(ColumnDef::new(Clients::IdTokenTtl).integer().not_null())
+                    .col(ColumnDef::new(Clients::AccessTokenTtl).integer().not_null())
+                    .col(
+                        ColumnDef::new(Clients::RefreshTokenTtl)
+                            .integer()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Clients::CodeTtl).integer().not_null())
+                    .col(ColumnDef::new(Clients::CreatedAt).big_integer().not_null())
+                    .col(ColumnDef::new(Clients::UpdatedAt).big_integer().not_null())
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_table(
+                Table::create()
+                    .table(UserHistories::Table)
+                    .if_not_exists()
+                    .col(
+                        ColumnDef::new(UserHistories::ID)
+                            .char_len(36)
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(ColumnDef::new(UserHistories::Uid).char_len(36).not_null())
+                    .col(ColumnDef::new(UserHistories::Cid).char_len(36))
+                    .col(ColumnDef::new(UserHistories::IP).string_len(64).not_null())
+                    .col(ColumnDef::new(UserHistories::UserAgent).string_len(512))
+                    .col(
+                        ColumnDef::new(UserHistories::CreatedAt)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(UserHistories::UpdatedAt)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Users::Table, Users::ID)
+                            .from_col(UserHistories::Uid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .foreign_key(
+                        ForeignKey::create()
+                            .to(Clients::Table, Clients::ID)
+                            .from_col(UserHistories::Cid)
+                            .on_update(ForeignKeyAction::Restrict)
+                            .on_delete(ForeignKeyAction::Cascade),
+                    )
+                    .to_owned(),
+            )
+            .await?;
+        Ok(())
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        manager
+            .drop_table(Table::drop().table(Settings::Table).to_owned())
+            .await?;
+        manager
+            .drop_table(Table::drop().table(Users::Table).to_owned())
+            .await?;
+        manager
+            .drop_table(Table::drop().table(Groups::Table).to_owned())
+            .await?;
+        manager
+            .drop_table(Table::drop().table(UserGroupLinks::Table).to_owned())
+            .await?;
+        manager
+            .drop_table(Table::drop().table(UserClientLinks::Table).to_owned())
+            .await?;
+        manager
+            .drop_table(Table::drop().table(Clients::Table).to_owned())
+            .await?;
+        manager
+            .drop_table(Table::drop().table(UserHistories::Table).to_owned())
+            .await?;
+        Ok(())
+    }
+}

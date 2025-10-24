@@ -1,0 +1,22 @@
+name: Build
+
+on:
+    workflow_dispatch:
+    pull_request:
+        branches:
+            - main
+    push:
+        branches:
+            - main
+        tags-ignore:
+            - "frontend-v*"
+            - "v*"
+
+jobs:
+    build_static:
+        uses: ./.github/workflows/build_static.yml
+
+    build_gandalf:
+        uses: ./.github/workflows/build_binary.yml
+        with:
+            prefix: gandalf

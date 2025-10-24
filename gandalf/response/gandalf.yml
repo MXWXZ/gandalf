@@ -1,0 +1,31 @@
+Success:
+  code: 0
+  message: "response.success"
+
+RecaptchaInvalid:
+  code: 1
+  message: "response.recaptcha.invalid"
+
+UserInvalid:
+  code: 2
+  message: "response.user.invalid"
+
+UserNameExists:
+  code: 3
+  message: "response.user.name_exists"
+
+ClientNameExists:
+  code: 4
+  message: "response.client.name_exists"
+
+GroupNotExists:
+  code: 5
+  message: "response.group.not_exists"
+
+GroupNameExists:
+  code: 6
+  message: "response.group.name_exists"
+
+UserNotExists:
+  code: 7
+  message: "response.user.not_exists"

@@ -1,0 +1,70 @@
+name: Release
+
+on:
+    workflow_dispatch:
+    push:
+        tags:
+            - "frontend-v*"
+            - "v*"
+
+jobs:
+    build_static:
+        uses: ./.github/.github/workflows/build_static.yml
+        with:
+            upload: true
+
+    build_gandalf:
+        uses: ./.github/.github/workflows/build_binary.yml
+        with:
+            prefix: gandalf
+            upload: true
+
+    release:
+        needs: [build_static, build_gandalf]
+        uses: ./.github/.github/workflows/build_release.yml
+        with:
+            prefix: gandalf
+            static: true
+
+    push_dockerhub:
+        needs: [build_static, build_gandalf]
+        name: Push to dockerhub
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - name: Log in
+              uses: docker/login-action@v3
+              with:
+                  username: ${{ secrets.DOCKERHUB_USERNAME }}
+                  password: ${{ secrets.DOCKERHUB_TOKEN }}
+            - name: Extract metadata
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: imwxz/gandalf
+            - uses: actions/download-artifact@v4
+              with:
+                  path: release
+                  pattern: gandalf-linux-*
+                  merge-multiple: true
+            - uses: actions/download-artifact@v4
+              with:
+                  name: static
+                  path: assets
+            - uses: docker/setup-qemu-action@v3
+            - uses: docker/setup-buildx-action@v3
+            - run: |
+                  cd release
+                  cp -r ../assets gandalf-linux-x86_64
+                  cp -r ../assets gandalf-linux-aarch64
+                  mv gandalf-linux-x86_64 amd64
+                  mv gandalf-linux-aarch64 arm64
+                  cd -
+            - name: Build and push
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  platforms: linux/amd64,linux/arm64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}

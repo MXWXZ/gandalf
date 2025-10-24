@@ -1,0 +1,9 @@
+services:
+  gandalf:
+    image: imwxz/gandalf
+    restart: always
+    volumes:
+      - ./conf.yml:/app/conf.yml
+      - ./data.db:/app/data.db
+    ports:
+      - "8080:8080"

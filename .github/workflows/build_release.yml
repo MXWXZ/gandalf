@@ -1,0 +1,59 @@
+name: Release artifact
+
+on:
+    workflow_call:
+        inputs:
+            prefix:
+                description: "Artifact prefix"
+                required: false
+                type: string
+            cmd:
+                description: "Additional command"
+                required: false
+                type: string
+            static:
+                description: "Whether to include static files"
+                required: false
+                type: boolean
+
+jobs:
+    release:
+        name: Package artifact
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  path: .
+                  pattern: ${{ inputs.prefix }}-*
+                  merge-multiple: true
+            - uses: actions/download-artifact@v4
+              if: ${{ inputs.static }}
+              with:
+                  name: static
+                  path: assets
+            - name: Merge static
+              if: ${{ inputs.static }}
+              shell: bash
+              run: |
+                  cp -r assets ${{ inputs.prefix }}-linux-x86_64
+                  cp -r assets ${{ inputs.prefix }}-linux-aarch64
+            - name: Merge output
+              shell: bash
+              run: |
+                  mkdir release
+                  ${{ inputs.cmd }}
+                  tar czvf release/${{ inputs.prefix }}-linux-x86_64.tar.gz ${{ inputs.prefix }}-linux-x86_64
+                  tar czvf release/${{ inputs.prefix }}-linux-aarch64.tar.gz ${{ inputs.prefix }}-linux-aarch64
+            - name: Generate SHA-256
+              shell: bash
+              run: |
+                  cd release
+                  for filename in `ls`;do
+                    shasum -a 256 $filename > $filename.sha256
+                  done
+                  cd -
+            - name: Publish GitHub release
+              uses: softprops/action-gh-release@v2
+              with:
+                  draft: true
+                  files: release/*
