@@ -9,19 +9,19 @@ on:
 
 jobs:
     build_static:
-        uses: ./.github/.github/workflows/build_static.yml
+        uses: ./.github/workflows/build_static.yml
         with:
             upload: true
 
     build_gandalf:
-        uses: ./.github/.github/workflows/build_binary.yml
+        uses: ./.github/workflows/build_binary.yml
         with:
             prefix: gandalf
             upload: true
 
     release:
         needs: [build_static, build_gandalf]
-        uses: ./.github/.github/workflows/build_release.yml
+        uses: ./.github/workflows/build_release.yml
         with:
             prefix: gandalf
             static: true
