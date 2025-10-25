@@ -37,7 +37,8 @@
       "type": "object",
       "properties": {
         "enable": { "type": "boolean" },
-        "header": { "type": "string", "minLength": 1 }
+        "ip_header": { "type": "string", "minLength": 1 },
+        "port_header": { "type": "string", "minLength": 1 }
       }
     },
     "recaptcha": {

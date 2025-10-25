@@ -1,37 +1,38 @@
 # yaml-language-server: $schema=conf.schema.json
 database:
-  dsn: "sqlite://data.db?mode=rwc" # database dsn, only support sqlite
+  dsn: "sqlite://data.db?mode=rwc" # database dsn, only support sqlite (must be set)
 
 token:
-  expire: 3600 # default expire time seconds
-  remember: 604800 # remember expire time seconds
+  expire: 3600 # default expire time seconds (default: 3600)
+  remember: 604800 # remember expire time seconds (default: 604800)
 
 listen:
-  address: "0.0.0.0:8080" # listen address
-  worker: 0 # web workers, 0 for cores
-  ssl: false # enable ssl
-  # ssl_cert: "" # ssl certificate path(.crt)
-  # ssl_key: "" # ssl key path(.key)
+  address: "0.0.0.0:8080" # listen address (default: 127.0.0.1:8080)
+  worker: 0 # web workers, 0 for all cores (default: 0)
+  ssl: false # enable ssl (default: false)
+  # ssl_cert: "" # ssl certificate path(.crt) (must be set when ssl is true)
+  # ssl_key: "" # ssl key path(.key) (must be set when ssl is true)
 
 header:
-  csp: "default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'" # Content Security Policy, https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+  csp: "default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'" # Content Security Policy, https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP (default: "default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'")
 
 proxy:
-  enable: false # if gandalf is behind proxy, enable to get correct ip
-  header: "X-Real-IP" # ip:port header set by proxy server
+  enable: false # if gandalf is behind proxy, enable to get correct ip (default: false)
+  ip_header: "X-Real-IP" # client ip header set by proxy server (default: X-Real-IP)
+  # port_header: "" # client port header set by proxy server, if not set, you cannot get client port (default not set)
 
 recaptcha:
-  enable: false # if enable recaptcha
-  url: "https://www.recaptcha.net" # verify url
-  # sitekey: "" # recaptcha sitekey
-  # secret: "" # recaptcha secret
+  enable: false # if enable recaptcha (default: false)
+  url: "https://www.recaptcha.net" # verify url (default: https://www.recaptcha.net)
+  # sitekey: "" # recaptcha sitekey (must be set when enable is true)
+  # secret: "" # recaptcha secret (must be set when enable is true)
 
 client:
-  # proxy: "" # equal to all_proxy environment
-  # username: "" # proxy basic auth username
-  # password: "" # proxy basic auth password
-  timeout: 10 # connect timeout seconds
+  # proxy: "" # equal to all_proxy environment (default not set)
+  # username: "" # proxy basic auth username (default not set)
+  # password: "" # proxy basic auth password (default not set)
+  timeout: 10 # connect timeout seconds (default: 10)
 
-lang: "en-US" # default language
-cache_max: 100000 # max cache entry size
-base_url: "http://localhost:8080" # user endpoint base url, used as issuer, must not end with /
+lang: "en-US" # default language (default: en-US)
+cache_max: 100000 # max cache entry size (default: 100000)
+base_url: "http://localhost:8080" # user endpoint base url, used as issuer, must not end with / (must be set)

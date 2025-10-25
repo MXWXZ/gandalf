@@ -5,7 +5,7 @@ use validator::Validate;
 #[serde_inline_default]
 #[derive(Deserialize, Debug, Validate)]
 pub struct ConfigListen {
-    #[serde_inline_default("0.0.0.0:8080".into())]
+    #[serde_inline_default("127.0.0.1:8080".into())]
     #[validate(length(min = 1))]
     pub address: String,
     #[serde(default)]
@@ -30,7 +30,7 @@ pub struct ConfigToken {
     #[serde_inline_default(3600)]
     #[validate(range(min = 1))]
     pub expire: u32,
-    #[serde_inline_default(5184000)]
+    #[serde_inline_default(604800)]
     #[validate(range(min = 1))]
     pub remember: u32,
 }
@@ -38,7 +38,7 @@ pub struct ConfigToken {
 #[serde_inline_default]
 #[derive(Deserialize, Debug, Validate)]
 pub struct ConfigHeader {
-    #[serde_inline_default("default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'".into())]
+    #[serde_inline_default("default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'".into())]
     #[validate(length(min = 1))]
     pub csp: String,
 }
@@ -48,9 +48,11 @@ pub struct ConfigHeader {
 pub struct ConfigProxy {
     #[serde(default)]
     pub enable: bool,
-    #[serde_inline_default("X-Real-Address".into())]
+    #[serde_inline_default("X-Real-IP".into())]
     #[validate(length(min = 1))]
-    pub header: String,
+    pub ip_header: String,
+    #[validate(length(min = 1))]
+    pub port_header: Option<String>,
 }
 
 #[serde_inline_default]

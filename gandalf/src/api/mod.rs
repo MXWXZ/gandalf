@@ -104,10 +104,19 @@ fn get_real_ip(req: &ServiceRequest) -> SocketAddr {
     let gandalf = req.app_data::<Data<Gandalf>>().unwrap();
     let mut ip = req.peer_addr().unwrap();
     if gandalf.config.proxy.enable {
+        let port = if let Some(port_header) = &gandalf.config.proxy.port_header {
+            req.headers()
+                .get(port_header)
+                .map(|x| x.to_str().unwrap().parse::<u16>().unwrap())
+                .unwrap()
+        } else {
+            0
+        };
+
         ip = req
             .headers()
-            .get(&gandalf.config.proxy.header)
-            .map(|x| x.to_str().unwrap())
+            .get(&gandalf.config.proxy.ip_header)
+            .map(|x| format!("{}:{}", x.to_str().unwrap(), port))
             .unwrap()
             .parse()
             .unwrap();
