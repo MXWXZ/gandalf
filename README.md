@@ -29,6 +29,8 @@ Compared to Keycloak (require Java and 2GB+ RAM) and Authentik (500MB+ RAM), Gan
 
    ```sh
    docker compose exec gandalf /app/gandalf user add root --admin
+   sudo chown 1000:1000 data.db
+   docker compose restart
    ```
 
 5. Open `base_url` in your browser and login with the user you just created.
