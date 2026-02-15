@@ -189,9 +189,7 @@ impl ClientViewer {
     {
         let mut q = user_client_links::Entity::delete_many()
             .filter(user_client_links::Column::Uid.eq(*uid));
-        if let Some(cid) = cid
-            && cid.is_empty()
-        {
+        if let Some(cid) = cid {
             q = q.filter(user_client_links::Column::Cid.is_in(uuids2strings(cid)));
         }
         Ok(q.exec(db).await?.rows_affected)
@@ -206,9 +204,7 @@ impl ClientViewer {
     {
         let mut q = user_client_links::Entity::delete_many()
             .filter(user_client_links::Column::Gid.eq(*gid));
-        if let Some(cid) = cid
-            && cid.is_empty()
-        {
+        if let Some(cid) = cid {
             q = q.filter(user_client_links::Column::Cid.is_in(uuids2strings(cid)));
         }
         Ok(q.exec(db).await?.rows_affected)
@@ -227,9 +223,7 @@ impl ClientViewer {
         }
         let mut q = user_client_links::Entity::delete_many()
             .filter(user_client_links::Column::Cid.eq(*cid));
-        if let Some(uid) = uid
-            && uid.is_empty()
-        {
+        if let Some(uid) = uid {
             q = q.filter(user_client_links::Column::Uid.is_in(uuids2strings(uid)))
         }
         Ok(q.exec(db).await?.rows_affected)
@@ -246,9 +240,7 @@ impl ClientViewer {
         }
         let mut q = user_client_links::Entity::delete_many()
             .filter(user_client_links::Column::Cid.eq(*cid));
-        if let Some(gid) = gid
-            && gid.is_empty()
-        {
+        if let Some(gid) = gid {
             q = q.filter(user_client_links::Column::Gid.is_in(uuids2strings(gid)))
         }
         Ok(q.exec(db).await?.rows_affected)

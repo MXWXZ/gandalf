@@ -38,7 +38,7 @@ pub struct ConfigToken {
 #[serde_inline_default]
 #[derive(Deserialize, Debug, Validate)]
 pub struct ConfigHeader {
-    #[serde_inline_default("default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'".into())]
+    #[serde_inline_default("default-src 'none'; script-src https://www.recaptcha.net https://www.gstatic.cn https://www.gstatic.com 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; frame-src 'self' https://www.recaptcha.net; manifest-src 'self'".into())]
     #[validate(length(min = 1))]
     pub csp: String,
 }

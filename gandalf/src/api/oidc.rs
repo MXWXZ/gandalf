@@ -74,6 +74,17 @@ impl Display for Scope {
 
 #[derive(Serialize, Deserialize, Derivative)]
 #[derivative(Default)]
+struct Address {
+    formatted: Option<String>,
+    street_address: Option<String>,
+    locality: Option<String>,
+    region: Option<String>,
+    postal_code: Option<String>,
+    country: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Derivative)]
+#[derivative(Default)]
 struct ScopeInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     preferred_username: Option<String>,
@@ -90,7 +101,7 @@ struct ScopeInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    address: Option<String>,
+    address: Option<Address>,
 }
 
 impl ScopeInfo {
@@ -837,7 +848,10 @@ pub async fn user_info(
                     email: user.email,
                     phone_number: user.phone,
                     name: user.full_name,
-                    address: user.address,
+                    address: user.address.map(|addr| Address {
+                        formatted: Some(addr),
+                        ..Default::default()
+                    }),
                     ..Default::default()
                 }
                 .filter(&Scope::new(&token.scope)),
@@ -884,4 +898,58 @@ pub async fn jwks(gandalf: Data<Gandalf>) -> RspResult<HttpResponse> {
         ],
     };
     finish!(HttpResponse::Ok().json(rsp))
+}
+
+#[derive(Serialize)]
+struct OpenIDConfiguration {
+    issuer: String,
+    authorization_endpoint: String,
+    token_endpoint: String,
+    userinfo_endpoint: String,
+    jwks_uri: String,
+    scopes_supported: Vec<&'static str>,
+    response_types_supported: Vec<&'static str>,
+    grant_types_supported: Vec<&'static str>,
+    subject_types_supported: Vec<&'static str>,
+    id_token_signing_alg_values_supported: Vec<&'static str>,
+    token_endpoint_auth_methods_supported: Vec<&'static str>,
+    claims_supported: Vec<&'static str>,
+}
+
+pub async fn openid_configuration(gandalf: Data<Gandalf>) -> RspResult<HttpResponse> {
+    let base = gandalf.config.base_url.clone();
+    let config = OpenIDConfiguration {
+        issuer: base.clone(),
+        authorization_endpoint: format!("{base}/api/authorize"),
+        token_endpoint: format!("{base}/api/token"),
+        userinfo_endpoint: format!("{base}/api/user_info"),
+        jwks_uri: format!("{base}/.well-known/jwks.json"),
+        scopes_supported: vec!["openid", "profile", "email", "phone", "address"],
+        response_types_supported: vec!["code"],
+        grant_types_supported: vec!["authorization_code", "refresh_token"],
+        subject_types_supported: vec!["public"],
+        id_token_signing_alg_values_supported: vec!["RS256"],
+        token_endpoint_auth_methods_supported: vec![
+            "client_secret_post",
+            "client_secret_basic",
+            "none",
+        ],
+        claims_supported: vec![
+            "sub",
+            "iss",
+            "aud",
+            "exp",
+            "iat",
+            "auth_time",
+            "preferred_username",
+            "picture",
+            "email",
+            "email_verified",
+            "phone_number",
+            "phone_number_verified",
+            "name",
+            "address",
+        ],
+    };
+    finish!(HttpResponse::Ok().json(config))
 }

@@ -20,7 +20,7 @@ use actix_cloud::{
     async_trait,
     request::Extension,
     router::{Checker, Router},
-    tracing::{Span, error, info, info_span},
+    tracing::{Span, error, field, info, info_span},
     tracing_actix_web::{DefaultRootSpanBuilder, RequestId, RootSpanBuilder},
     utils,
 };
@@ -212,7 +212,7 @@ impl RootSpanBuilder for TracingMiddleware {
             method,
             path,
             user_agent,
-            login = false,
+            uid = field::Empty,
         )
     }
 
@@ -808,9 +808,16 @@ pub fn new_api() -> Vec<Router> {
 
 pub fn new_wellknown() -> Vec<Router> {
     let guest: Option<Rc<dyn Checker>> = Some(Rc::new(AuthChecker::new(UserLevel::Guest)));
-    vec![Router {
-        path: String::from("/jwks.json"),
-        route: get().to(oidc::jwks),
-        checker: guest.clone(),
-    }]
+    vec![
+        Router {
+            path: String::from("/jwks.json"),
+            route: get().to(oidc::jwks),
+            checker: guest.clone(),
+        },
+        Router {
+            path: String::from("/openid-configuration"),
+            route: get().to(oidc::openid_configuration),
+            checker: guest.clone(),
+        },
+    ]
 }

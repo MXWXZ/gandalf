@@ -1,7 +1,8 @@
-FROM ubuntu:latest
+FROM alpine:latest
 ARG TARGETARCH
 
-RUN useradd -s /usr/sbin/nologin -r -c "Gandalf User" gandalf
+RUN addgroup gandalf
+RUN adduser -D -H -s /sbin/nologin -G gandalf gandalf
 COPY --chown=gandalf:gandalf release/$TARGETARCH /app
 RUN chmod +x /app/gandalf
 

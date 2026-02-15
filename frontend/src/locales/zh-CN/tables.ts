@@ -17,4 +17,13 @@ export default {
   'tables.endpoint.authorize': '认证端点',
   'tables.endpoint.token': 'Token 端点',
   'tables.endpoint.user_info': '用户信息端点',
+  'tables.password': '密码',
+  'tables.full_name': '全名',
+  'tables.email': '邮箱',
+  'tables.phone': '电话',
+  'tables.address': '地址',
+  'tables.ip': 'IP',
+  'tables.device': '设备',
+  'tables.time': '时间',
+  'table.cid': '客户端 ID',
 };
