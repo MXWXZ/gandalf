@@ -41,6 +41,9 @@ pub fn create_client(gandalf: Data<Gandalf>) -> Result<Client> {
     if timeout != 0 {
         builder = builder.timeout(Duration::from_secs(timeout));
     }
+    if gandalf.config.client.ignore_cert {
+        builder = builder.tls_danger_accept_invalid_certs(true);
+    }
     builder.build().map_err(Into::into)
 }
 

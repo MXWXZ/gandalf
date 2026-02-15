@@ -56,7 +56,8 @@
         "proxy": { "type": "string", "minLength": 1 },
         "username": { "type": "string", "minLength": 1 },
         "password": { "type": "string", "minLength": 1 },
-        "timeout": { "type": "number", "minimum": 0 }
+        "timeout": { "type": "number", "minimum": 0 },
+        "ignore_cert": { "type": "boolean" }
       }
     },
     "lang": { "type": "string", "minLength": 1 },

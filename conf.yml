@@ -32,6 +32,7 @@ client:
   # username: "" # proxy basic auth username (default not set)
   # password: "" # proxy basic auth password (default not set)
   timeout: 10 # connect timeout seconds (default: 10)
+  # ignore_cert: false # ignore certificate error (default: false)
 
 lang: "en-US" # default language (default: en-US)
 cache_max: 100000 # max cache entry size (default: 100000)

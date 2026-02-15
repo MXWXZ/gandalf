@@ -37,7 +37,7 @@ run: build output
 ## static: Build static files, delete assets folders.
 static:
 	@echo OUTPUT_DIR=$(OUTPUT_DIR)
-	@cd frontend && yarn && yarn build
+	@cd frontend && yarn install --frozen-lockfile && yarn build
 	@mkdir -p $(OUTPUT_DIR)
 	@rm -rf $(OUTPUT_DIR)/assets
 	@cp -r ./frontend/dist/. $(OUTPUT_DIR)/assets

@@ -6,7 +6,7 @@ use actix_cloud::{
         web::Data,
     },
     response::{JsonResponse, RspResult},
-    tracing::{info, warn},
+    tracing::{debug, info, warn},
 };
 use actix_web_validator::Json;
 use chrono::Utc;
@@ -44,7 +44,7 @@ pub async fn signin(
 ) -> RspResult<JsonResponse> {
     if gandalf.config.recaptcha.enable {
         if let Some(x) = &data.recaptcha {
-            if verify_recaptcha(
+            let err = verify_recaptcha(
                 gandalf.clone(),
                 x.to_owned(),
                 req.extension.real_ip.to_string(),
@@ -53,9 +53,9 @@ pub async fn signin(
                     secret: gandalf.config.recaptcha.secret.clone().unwrap_or_default(),
                 },
             )
-            .await
-            .is_err()
-            {
+            .await;
+            if let Err(e) = err {
+                debug!("{e}");
                 finish_err!(GandalfResponse::RecaptchaInvalid);
             }
         } else {

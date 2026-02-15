@@ -80,6 +80,8 @@ pub struct ConfigClient {
     pub password: Option<String>,
     #[serde_inline_default(10)]
     pub timeout: u32,
+    #[serde(default)]
+    pub ignore_cert: bool,
 }
 
 #[serde_inline_default]

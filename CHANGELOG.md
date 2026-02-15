@@ -1,3 +1,14 @@
+# v0.1.4
+
+## New Features
+
+1. Add `ignore_cert` option to client config.
+
+## Bug Fixes
+
+1. Fix recaptcha not working bug.
+2. Revert frontend version update.
+
 # v0.1.3
 
 ## New Features
