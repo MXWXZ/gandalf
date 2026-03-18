@@ -1,6 +1,6 @@
 # Gandalf
 
-[![Release](https://github.com/MXWXZ/gandalf/actions/workflows/release.yml/badge.svg)](https://github.com/MXWXZ/gandalf/actions/workflows/release.yml)
+[![Release](https://github.com/MXWXZ/gandalf/actions/workflows/release.yml/badge.svg?branch=)](https://github.com/MXWXZ/gandalf/actions/workflows/release.yml)
 [![Version](https://img.shields.io/github/v/release/MXWXZ/gandalf?label=version&color=green)](https://github.com/MXWXZ/gandalf/releases)
 [![Docker](https://img.shields.io/docker/pulls/imwxz/gandalf)](https://hub.docker.com/r/imwxz/gandalf)
 [![License](https://img.shields.io/github/license/MXWXZ/gandalf)](LICENSE)
